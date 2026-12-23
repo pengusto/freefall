@@ -38,6 +38,15 @@ VOICE_PROMPT = (
 )
 
 
+def voice_prompt(language: str = "") -> str:
+    """VOICE_PROMPT plus the language to speak: the one set in Settings, else the user's."""
+    if language:
+        rule = f"The user speaks {language}. Always speak {language} unless the user asks for another language."
+    else:
+        rule = "Always answer in the language the user speaks."
+    return f"{VOICE_PROMPT} {rule}"
+
+
 class CallTransport(Protocol):
     """One WebRTC call: an audio track each way and the `oai-events` data channel."""
 
@@ -286,6 +295,7 @@ class ChatGPTLiveBackend:
 
 
 def create(model: str, config, transport: CallTransport | None = None, **kw) -> ChatGPTLiveBackend:
+    from ..audio.stt import language_name
     from ..providers import chatgpt as provider
 
     planner = provider.create("", config)
@@ -295,4 +305,5 @@ def create(model: str, config, transport: CallTransport | None = None, **kw) -> 
         from .webkit import webkit_transport
 
         transport = webkit_transport()
+    kw.setdefault("prompt", voice_prompt(language_name(getattr(config, "stt_language", ""))))
     return ChatGPTLiveBackend(model, transport=transport, client=planner._client, **kw)

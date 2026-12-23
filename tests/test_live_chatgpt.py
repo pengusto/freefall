@@ -307,6 +307,13 @@ def test_make_backend_builds_it_without_a_transport():
     assert isinstance(b, ChatGPTLiveBackend) and b.name == "chatgpt-live:default"
 
 
+@pytest.mark.parametrize("code, rule", [("de", "Always speak German"), ("", "the language the user speaks")])
+def test_the_voice_is_told_which_language_to_speak(code, rule):
+    from freefall.config import Config
+
+    assert rule in make_backend("chatgpt-live:default", Config(stt_language=code)).prompt
+
+
 def test_delegation_runs_the_planner_and_the_note_comes_back():
     class FakeSession:
         def __init__(self):
